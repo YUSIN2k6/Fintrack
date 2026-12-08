@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Finance — Quản Lý Tài Chính Cá Nhân</title>
+    <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+    <!-- Main Desktop App Shell -->
+    <div class="app-shell">
+        <!-- Left Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">LF</div>
+                <div class="brand-text">
+                    <h1>Life Finance</h1>
+                    <span>Tài chính cá nhân</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu" id="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">◈</span>
+                    <span>Tổng quan</span>
+                </button>
+                <button class="nav-item" data-view="transactions">
+                    <span class="nav-icon">⇄</span>
+                    <span>Giao dịch</span>
+                </button>
+                <button class="nav-item" data-view="accounts">
+                    <span class="nav-icon">▤</span>
+                    <span>Ví &amp; Tài khoản</span>
+                </button>
+                <button class="nav-item" data-view="budgets">
+                    <span class="nav-icon">◷</span>
+                    <span>Ngân sách</span>
+                </button>
+                <button class="nav-item" data-view="goals">
+                    <span class="nav-icon">◎</span>
+                    <span>Mục tiêu</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="calc-sidebar-btn" id="open-calc-sidebar">
+                    <span>⊞</span>
+                    <span>Máy tính nhanh</span>
+                    <kbd>Ctrl+K</kbd>
+                </button>
+                <div class="service-status" id="service-status" title="Trạng thái Microservices">
+                    <span class="status-dot"></span>
+                    <span>5 Microservices Sẵn Sàng</span>
+                </div>
+                <button class="quit-app-btn" id="quit-app-btn" title="Thoát ứng dụng">
+                    <span>⏻</span>
+                    <span>Thoát ứng dụng</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 id="page-title">Tổng quan tài chính</h2>
+                    <p id="page-subtitle">Theo dõi dòng tiền, ngân sách và mục tiêu của bạn</p>
+                </div>
+                <div class="topbar-actions">
+                    <div class="month-picker-wrap">
+                        <label for="global-month-picker">Tháng:</label>
+                        <input type="month" id="global-month-picker" class="month-input" />
+                    </div>
+                    <button class="btn btn-outline" id="toggle-calculator-btn">
+                        <span>⊞</span> Máy tính
+                    </button>
+                    <button class="btn btn-primary" id="quick-add-tx-btn">
+                        + Thêm giao dịch
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic View Container -->
+            <main class="content-area" id="view-container"></main>
+        </div>
+    </div>
+
+    <!-- Integrated Quick Calculator Floating Panel -->
+    <aside class="calculator-panel hidden" id="calculator-panel" aria-label="Máy tính nhanh">
+        <div class="calc-header">
+            <div>
+                <h3>Máy tính nhanh</h3>
+                <span class="calc-subtitle">Hỗ trợ tính nhẩm VND</span>
+            </div>
+            <button class="icon-btn" id="calc-close-btn" title="Đóng (Esc)">✕</button>
+        </div>
+
+        <div class="calc-display">
+            <div class="calc-expression" id="calc-expression">0</div>
+            <div class="calc-result" id="calc-result">0 VND</div>
+        </div>
+
+        <div class="calc-apply-bar hidden" id="calc-apply-bar">
+            <button class="btn btn-emerald btn-full" id="calc-apply-btn">
+                ✓ Áp dụng kết quả vào số tiền
+            </button>
+        </div>
+
+        <div class="calc-grid" id="calc-grid">
+            <button class="calc-key key-muted" data-action="clear">C</button>
+            <button class="calc-key key-muted" data-action="backspace">⌫</button>
+            <button class="calc-key key-muted" data-action="percent">%</button>
+            <button class="calc-key key-op" data-value="/">÷</button>
+
+            <button class="calc-key" data-value="7">7</button>
+            <button class="calc-key" data-value="8">8</button>
+            <button class="calc-key" data-value="9">9</button>
+            <button class="calc-key key-op" data-value="*">×</button>
+
+            <button class="calc-key" data-value="4">4</button>
+            <button class="calc-key" data-value="5">5</button>
+            <button class="calc-key" data-value="6">6</button>
+            <button class="calc-key key-op" data-value="-">−</button>
+
+            <button class="calc-key" data-value="1">1</button>
+            <button class="calc-key" data-value="2">2</button>
+            <button class="calc-key" data-value="3">3</button>
+            <button class="calc-key key-op" data-value="+">+</button>
+
+            <button class="calc-key" data-value="0">0</button>
+            <button class="calc-key key-thousand" data-value="000">000</button>
+            <button class="calc-key" data-value=".">.</button>
+            <button class="calc-key key-equals" data-action="equals">=</button>
+        </div>
+
+        <div class="calc-history-section">
+            <div class="calc-history-header">
+                <span>Lịch sử tính toán</span>
+                <button class="link-btn" id="calc-clear-history">Xóa</button>
+            </div>
+            <ul class="calc-history-list" id="calc-history-list">
+                <li class="calc-history-empty">Chưa có phép tính nào</li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Reusable Modal Overlay -->
+    <div class="modal-backdrop hidden" id="modal-backdrop">
+        <div class="modal-card" id="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Tiêu đề</h3>
+                <button class="icon-btn" id="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- OOP Frontend Modules -->
+    <script src="js/core/Formatter.js"></script>
+    <script src="js/core/ApiClient.js"></script>
+    <script src="js/components/ToastManager.js"></script>
+    <script src="js/components/ChartRenderer.js"></script>
+    <script src="js/components/CalculatorWidget.js"></script>
+    <script src="js/views/DashboardView.js"></script>
+    <script src="js/views/TransactionsView.js"></script>
+    <script src="js/views/AccountsView.js"></script>
+    <script src="js/views/BudgetsView.js"></script>
+    <script src="js/views/GoalsView.js"></script>
+    <script src="js/AppController.js"></script>
+</body>
+</html>
