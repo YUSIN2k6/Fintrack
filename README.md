@@ -1,10 +1,10 @@
 # Fintrack — Ứng Dụng Quản Lý Tài Chính Cá Nhân (Desktop)
 
-**Fintrack** là ứng dụng quản lý tài chính cá nhân chạy trên Desktop (Windows / Electron), được thiết kế theo **kiến trúc Microservice cục bộ** kết hợp **Lập trình hướng đối tượng (OOP)** thuần túy, giao diện nền trắng tối giản với phông chữ **Arial**, định dạng tiền tệ chuẩn Việt Nam (`1.000.000 VND`) và tích hợp sẵn **Máy tính nhanh (Calculator)**.
+**Fintrack** là ứng dụng quản lý tài chính cá nhân chạy trên Windows Desktop (Electron), được xây dựng theo **kiến trúc Microservice cục bộ** kết hợp **Lập trình hướng đối tượng (OOP)** thuần túy, giao diện nền trắng tối giản với phông chữ **Arial**, định dạng tiền tệ chuẩn Việt Nam (`1.000.000 VND`) và tích hợp sẵn **Máy tính nhanh (Calculator)**.
 
 ---
 
-## 1. Cấu trúc thư mục Microservice
+## 1. Kiến trúc thư mục Microservice
 
 ```text
 Fintrack/
@@ -12,10 +12,10 @@ Fintrack/
 ├── preload.js                  # IPC Bridge an toàn cho Renderer
 ├── package.json                # Cấu hình dự án & scripts (start, test, build:exe)
 ├── Dua_Ra_Desktop.bat          # Script tạo shortcut Fintrack.exe ra màn hình Desktop
-├── README.md                   # Tài liệu hướng dẫn sử dụng
+├── README.md                   # Tài liệu hướng dẫn sử dụng & phát triển
 ├── shared/                     # Các lớp OOP cơ sở dùng chung
 │   ├── BaseEntity.js           # Lớp thực thể gốc (id, createdAt, updatedAt)
-│   ├── BaseRepository.js       # Lớp lưu trữ JSON theo từng microservice
+│   ├── BaseRepository.js       # Lớp lưu trữ JSON 1 dòng nén + RAM Cache O(1)
 │   ├── BaseService.js          # Lớp HTTP Microservice cơ sở
 │   ├── ServiceClient.js        # HTTP Client giao tiếp giữa các microservice
 │   └── CurrencyFormatter.js    # Định dạng tiền tệ 1.000.000 VND
@@ -36,11 +36,8 @@ Fintrack/
 │       ├── views/              # DashboardView, TransactionsView, AccountsView, BudgetsView, GoalsView
 │       └── AppController.js    # Bộ điều khiển giao diện chính (OOP)
 ├── data/                       # Dữ liệu JSON cục bộ (rỗng mặc định để bạn tự nhập)
-├── tests/
-│   └── microservices.test.js   # Kiểm thử tích hợp 5 Microservices & API Gateway
-└── dist/
-    └── Fintrack-win32-x64/
-        └── Fintrack.exe        # File chạy Desktop đã đóng gói sẵn
+└── tests/
+    └── microservices.test.js   # Kiểm thử tích hợp 5 Microservices & API Gateway
 ```
 
 ---
@@ -56,28 +53,46 @@ Fintrack/
 
 ---
 
-## 3. Cách chạy & Đưa ra Desktop
+## 3. Cách cài đặt & sử dụng
 
-### Cách 1: Dùng ngay file `.exe` và đưa ra Desktop
-1. Chạy file **`Dua_Ra_Desktop.bat`** (nháy đúp vào file).
-2. Script sẽ tự động tạo biểu tượng **Fintrack** trên màn hình **Desktop** trỏ tới `dist\Fintrack-win32-x64\Fintrack.exe`.
-3. Hoặc mở trực tiếp file `dist\Fintrack-win32-x64\Fintrack.exe`.
+### Cách 1: Dành cho người dùng cuối (Tải file `Fintrack.zip` từ GitHub Releases)
+1. Vào mục **Releases** trên GitHub của dự án và tải file **`Fintrack.zip`**.
+2. Giải nén file **`Fintrack.zip`** vào một thư mục trên máy (ví dụ `D:\Fintrack`).
+3. Mở file **`Fintrack.exe`** bên trong để sử dụng ngay, hoặc chạy **`Dua_Ra_Desktop.bat`** (nếu có kèm bản đóng gói) để tạo shortcut ngoài Desktop.
 
-> **Lưu ý:** Khi chạy từ bản `.exe` đã đóng gói, dữ liệu cá nhân của bạn được lưu an toàn tại thư mục người dùng Windows (`%APPDATA%\Fintrack\data`).
+> **Lưu ý:** Khi chạy từ bản `.exe` đã đóng gói, dữ liệu tài chính cá nhân của bạn được lưu an toàn tại thư mục người dùng Windows (`%APPDATA%\Fintrack\data`).
 
-### Cách 2: Chạy từ mã nguồn (Khi tải từ GitHub)
-**Yêu cầu:** Máy đã cài [Node.js](https://nodejs.org/) (v18 trở lên). Mở terminal tại thư mục `Fintrack` và chạy:
+---
+
+### Cách 2: Dành cho lập trình viên (Chạy từ mã nguồn & Phát triển tiếp)
+**Yêu cầu:** Máy đã cài [Node.js](https://nodejs.org/) (v18 trở lên) và Git.
 
 ```powershell
-# 1. Cài đặt thư viện cần thiết (Electron & Packager) — chỉ cần chạy 1 lần đầu
+# 1. Tải mã nguồn từ GitHub
+git clone <link-repo-cua-ban>
+cd Fintrack
+
+# 2. Cài đặt thư viện (Electron & Packager) — chỉ cần chạy lần đầu
 npm install
 
-# 2. Chạy ứng dụng Desktop
+# 3. Chạy ứng dụng Desktop ở chế độ phát triển
 npm start
 
-# 3. Chạy kiểm thử tự động 5 Microservices
+# 4. Chạy kiểm thử tự động 5 Microservices
 npm test
 
-# 4. Đóng gói lại file Fintrack.exe (tùy chọn)
+# 5. Đóng gói ra file Fintrack.exe mới sau khi chỉnh sửa code
 npm run build:exe
 ```
+
+#### Hướng dẫn mở rộng / phát triển thêm Microservice mới
+1. **Backend (`services/<ten-service>/`)**:
+   - Tạo lớp Entity kế thừa `BaseEntity` (`shared/BaseEntity.js`).
+   - Tạo lớp Repository kế thừa `BaseRepository` (`shared/BaseRepository.js`).
+   - Tạo lớp Service kế thừa `BaseService` (`shared/BaseService.js`) và đăng ký các route RESTful.
+2. **API Gateway (`gateway/ApiGateway.js`)**:
+   - Khởi tạo service mới trên cổng tiếp theo (ví dụ `4106`) và thêm prefix vào `_resolveTarget()`.
+3. **Frontend (`renderer/js/`)**:
+   - Thêm phương thức gọi API vào `ApiClient.js`, tạo lớp View mới trong `renderer/js/views/` và đăng ký vào `AppController.js`.
+4. **Kiểm thử**:
+   - Bổ sung test case vào `tests/microservices.test.js` và chạy `npm test` để xác nhận toàn bộ hệ thống hoạt động ổn định.
