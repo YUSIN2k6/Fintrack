@@ -35,6 +35,7 @@ class DesktopApp {
             minHeight: 700,
             fullscreen: true,
             backgroundColor: '#FFFFFF',
+            icon: path.join(__dirname, 'renderer', 'assets', 'icon_Fintrack.jpg'),
             title: 'Life Finance — Quản Lý Tài Chính Cá Nhân',
             webPreferences: {
                 preload: path.join(__dirname, 'preload.js'),
